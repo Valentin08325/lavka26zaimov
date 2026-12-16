@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ панел | Лавка „Заимов“</title>
+    <style>
+        :root {
+            --primary: #f59e0b;
+            --primary-dark: #d97706;
+            --secondary: #1e293b;
+            --bg-light: #f8fafc;
+            --white: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        header {
+            background-color: var(--secondary);
+            color: var(--white);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .logo { font-size: 1.4rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; }
+        .logo span { color: var(--primary); }
+
+        .btn {
+            padding: 0.55rem 1.1rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary { background-color: var(--primary); color: var(--secondary); }
+        .btn-primary:hover { background-color: var(--primary-dark); color: var(--white); }
+        .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
+        .btn-outline:hover { background: var(--primary); color: var(--secondary); }
+        .btn-success { background-color: var(--success); color: white; }
+        .btn-danger { background-color: var(--danger); color: white; }
+        .btn-sm { padding: 0.35rem 0.7rem; font-size: 0.85rem; }
+
+        .container { max-width: 1200px; margin: 2rem auto; padding: 0 1.5rem; }
+        .hidden { display: none !important; }
+
+        .admin-login {
+            max-width: 400px;
+            margin: 4rem auto;
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+        }
+
+        .form-group { margin-bottom: 0.85rem; }
+        .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem; }
+        .form-control { width: 100%; padding: 0.55rem; border: 1px solid var(--border); border-radius: 6px; }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .kpi-card {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: 10px;
+            border-left: 5px solid var(--primary);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.04);
+        }
+
+        .kpi-card h4 { color: var(--text-muted); font-size: 0.9rem; }
+        .kpi-card .num { font-size: 1.8rem; font-weight: 700; margin-top: 0.4rem; }
+
+        .admin-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 900px) {
+            .admin-grid { grid-template-columns: 1fr; }
+        }
+
+        .admin-box {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .admin-box h3 {
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th, td { text-align: left; padding: 0.75rem 0.5rem; border-bottom: 1px solid var(--border); }
+        th { color: var(--text-muted); font-weight: 600; }
+
+        .status-pill { padding: 0.25rem 0.6rem; border-radius: 12px; font-size: 0.8rem; font-weight: 600; }
+        .status-new { background: #fef08a; color: #854d0e; }
+        .status-ready { background: #dcfce7; color: #166534; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">🔐 Админ панел | Лавка <span>„Заимов“</span></div>
+        <a href="index.html" class="btn btn-outline btn-sm">← Към сайта</a>
+    </header>
+
+    <section class="container">
+        <!-- Екран за вход -->
+        <div id="adminLoginBox" class="admin-login">
+            <h2 style="margin-bottom: 1rem; text-align: center;">🔐 Вход за персонал</h2>
+            <p style="font-size: 0.85rem; color: var(--text-muted); text-align: center; margin-bottom: 1.5rem;">
+                Демо данни: потребител <strong>admin</strong> / парола <strong>1234</strong>
+            </p>
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>Потребителско име</label>
+                    <input type="text" id="adminUser" class="form-control" value="admin" required>
+                </div>
+                <div class="form-group">
+                    <label>Парола</label>
+                    <input type="password" id="adminPass" class="form-control" value="1234" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Влез в системата</button>
+            </form>
+        </div>
+
+        <!-- Административно табло -->
+        <div id="adminDashboard" class="hidden">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h2>📊 Управление на лавката</h2>
+                <button class="btn btn-danger btn-sm" onclick="logoutAdmin()">Изход</button>
+            </div>
+
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <h4>Активни поръчки</h4>
+                    <div class="num" id="kpiOrders">0</div>
+                </div>
+                <div class="kpi-card" style="border-left-color: var(--success);">
+                    <h4>Дневен оборот</h4>
+                    <div class="num" id="kpiRevenue">0.00 €</div>
+                </div>
+                <div class="kpi-card" style="border-left-color: var(--secondary);">
+                    <h4>Артикули в менюто</h4>
+                    <div class="num" id="kpiProducts">0</div>
+                </div>
+            </div>
+
+            <div class="admin-grid">
+                <!-- Управление на поръчки -->
+                <div class="admin-box">
+                    <h3>📋 Текущи поръчки</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>№</th>
+                                <th>Ученик</th>
+                                <th>Артикули</th>
+                                <th>Сума</th>
+                                <th>Статус / Действие</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminOrdersTable"></tbody>
+                    </table>
+                </div>
+
+                <!-- Управление на продукти -->
+                <div class="admin-box">
+                    <h3>📦 Асортимент и наличности</h3>
+                    
+                    <form onsubmit="addNewProduct(event)" style="background: var(--bg-light); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                        <h4 style="margin-bottom: 0.6rem; font-size: 0.95rem;">+ Добави нов продукт</h4>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.5rem;">
+                            <input type="text" id="newProdName" class="form-control" placeholder="Име на продукта" required>
+                            <select id="newProdCat" class="form-control">
+                                <option value="Закуски">Закуски</option>
+                                <option value="Сандвичи">Сандвичи</option>
+                                <option value="Напитки">Напитки</option>
+                                <option value="Десерти">Десерти</option>
+                            </select>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 0.5rem;">
+                            <input type="number" step="0.10" id="newProdPrice" class="form-control" placeholder="Цена (€)" required>
+                            <input type="number" id="newProdStock" class="form-control" placeholder="Бройки" required>
+                            <button type="submit" class="btn btn-success">Добави</button>
+                        </div>
+                    </form>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Продукт</th>
+                                <th>Цена</th>
+                                <th>Наличност</th>
+                                <th>Действие</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminProductsTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        let products = JSON.parse(localStorage.getItem('lavka_products')) || [];
+        let orders = JSON.parse(localStorage.getItem('lavka_orders')) || [];
+
+        // Слуша за нови поръчки от index.html в реално време
+        window.addEventListener('storage', () => {
+            products = JSON.parse(localStorage.getItem('lavka_products')) || [];
+            orders = JSON.parse(localStorage.getItem('lavka_orders')) || [];
+            if (sessionStorage.getItem('admin_logged') === 'true') {
+                renderAdminDashboard();
+            }
+        });
+
+        // Проверка дали вече е влязъл в тази сесия
+        if (sessionStorage.getItem('admin_logged') === 'true') {
+            document.getElementById('adminLoginBox').classList.add('hidden');
+            document.getElementById('adminDashboard').classList.remove('hidden');
+            renderAdminDashboard();
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const u = document.getElementById('adminUser').value;
+            const p = document.getElementById('adminPass').value;
+
+            if (u === 'admin' && p === '1234') {
+                sessionStorage.setItem('admin_logged', 'true');
+                document.getElementById('adminLoginBox').classList.add('hidden');
+                document.getElementById('adminDashboard').classList.remove('hidden');
+                renderAdminDashboard();
+            } else {
+                alert("Грешно потребителско име или парола!");
+            }
+        }
+
+        function logoutAdmin() {
+            sessionStorage.removeItem('admin_logged');
+            document.getElementById('adminLoginBox').classList.remove('hidden');
+            document.getElementById('adminDashboard').classList.add('hidden');
+        }
+
+        function saveAndSync() {
+            localStorage.setItem('lavka_products', JSON.stringify(products));
+            localStorage.setItem('lavka_orders', JSON.stringify(orders));
+            renderAdminDashboard();
+        }
+
+        function renderAdminDashboard() {
+            products = JSON.parse(localStorage.getItem('lavka_products')) || [];
+            orders = JSON.parse(localStorage.getItem('lavka_orders')) || [];
+
+            const activeCount = orders.filter(o => o.status !== 'Готова').length;
+            const revenue = orders.reduce((sum, o) => sum + Number(o.total), 0);
+            document.getElementById('kpiOrders').innerText = activeCount;
+            document.getElementById('kpiRevenue').innerText = revenue.toFixed(2) + ' €';
+            document.getElementById('kpiProducts').innerText = products.length;
+
+            // Таблица с поръчки
+            const ordersTbody = document.getElementById('adminOrdersTable');
+            ordersTbody.innerHTML = '';
+            orders.forEach(o => {
+                const isReady = o.status === 'Готова';
+                ordersTbody.innerHTML += `
+                    <tr>
+                        <td><strong>#${o.id}</strong></td>
+                        <td>${o.customer}<br><small style="color:var(--text-muted)">${o.pickup}</small></td>
+                        <td>${o.items}</td>
+                        <td><strong>${Number(o.total).toFixed(2)} €</strong></td>
+                        <td>
+                            <span class="status-pill ${isReady ? 'status-ready' : 'status-new'}">${o.status}</span>
+                            ${!isReady ? `<button class="btn btn-success btn-sm" style="margin-top:4px;" onclick="markOrderReady(${o.id})">✓ Готова</button>` : ''}
+                        </td>
+                    </tr>
+                `;
+            });
+
+            // Таблица с продукти
+            const prodTbody = document.getElementById('adminProductsTable');
+            prodTbody.innerHTML = '';
+            products.forEach(p => {
+                prodTbody.innerHTML += `
+                    <tr>
+                        <td>${p.icon || '🥐'} <strong>${p.name}</strong><br><small style="color:var(--text-muted)">${p.category}</small></td>
+                        <td>${Number(p.price).toFixed(2)} €</td>
+                        <td>
+                            <button class="btn btn-sm" onclick="changeStock(${p.id}, -1)">-</button>
+                            <strong style="margin: 0 6px;">${p.stock}</strong>
+                            <button class="btn btn-sm" onclick="changeStock(${p.id}, 1)">+</button>
+                        </td>
+                        <td>
+                            <button class="btn btn-danger btn-sm" onclick="deleteProduct(${p.id})">Изтрий</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function markOrderReady(orderId) {
+            const order = orders.find(o => o.id === orderId);
+            if (order) {
+                order.status = 'Готова';
+                saveAndSync();
+            }
+        }
+
+        function addNewProduct(e) {
+            e.preventDefault();
+            const name = document.getElementById('newProdName').value;
+            const cat = document.getElementById('newProdCat').value;
+            const price = parseFloat(document.getElementById('newProdPrice').value);
+            const stock = parseInt(document.getElementById('newProdStock').value);
+
+            const icons = { "Закуски": "🥐", "Сандвичи": "🥪", "Напитки": "🥤", "Десерти": "🧁" };
+            const newId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
+
+            products.push({
+                id: newId,
+                name: name,
+                category: cat,
+                price: price,
+                stock: stock,
+                icon: icons[cat] || "🍽️"
+            });
+
+            e.target.reset();
+            saveAndSync();
+        }
+
+        function changeStock(id, delta) {
+            const prod = products.find(p => p.id === id);
+            if (prod) {
+                prod.stock = Math.max(0, prod.stock + delta);
+                saveAndSync();
+            }
+        }
+
+        function deleteProduct(id) {
+            if (confirm("Сигурни ли сте, че искате да изтриете този продукт?")) {
+                products = products.filter(p => p.id !== id);
+                saveAndSync();
+            }
+        }
+    </script>
+</body>
+</html>
